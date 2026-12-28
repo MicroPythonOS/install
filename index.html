@@ -152,6 +152,27 @@
             font-weight: bold;
         }
 
+        .board-check {
+            margin: 16px 0 24px;
+        }
+
+        .board-check button {
+            background: #0A4D68;
+            color: #F8EDE3;
+            border: none;
+            border-radius: 8px;
+            padding: 10px 20px;
+            margin: 8px 0;
+            font-size: 1rem;
+            cursor: pointer;
+        }
+
+        .board-check button:disabled {
+            background: #cccccc;
+            color: #666666;
+            cursor: not-allowed;
+        }
+
         .data-warning {
             background: #FFF4E5;
             border: 2px solid #FF6B6B;
@@ -349,6 +370,12 @@
             <section class="installer-section">
                 <div class="container">
                     <h2>Select Version</h2>
+                    <div class="board-check" id="boardCheck" hidden>
+                        <p>Not sure which one your board needs? Connect it via USB and let this page read its chip.
+                            Nothing is installed or changed.</p>
+                        <button type="button" onclick="checkBoard()">Check my board</button>
+                        <p role="status"></p>
+                    </div>
                     <div class="device-selection">
 
                         <label><input type="radio" checked="checked" name="device" value="/manifests/esp32s3/MicroPythonOS_esp32s3_0.25.x.json" onchange="updateManifest()">
@@ -550,6 +577,7 @@
                                 like Chrome, Brave or Edge. If the browser was already running, you probably need to
                                 restart
                                 it.</li>
+                            <li>If you don't know which version your board needs, click "Check my board" above.</li>
                             <li>Click the "Install" button above.</li>
                             <li>Select your device from the browser's serial port prompt.</li>
                             <li>Follow the pop-up instructions to start the installation.</li>
@@ -575,6 +603,67 @@
             installButton.setAttribute('manifest', selectedDevice);
         }
 
+        // The start of the manifest path of the build for a chip, or undefined if there is no build for it.
+        // The description is what esptool-js calls the chip, such as "ESP32-P4 (revision v1.3)".
+        function manifestPathFor(chip, description) {
+            const [, major] = description.match(/revision v(\d+)\./) ?? [];
+            return {
+                'ESP32': '/manifests/esp32/',
+                'ESP32-S3': '/manifests/esp32s3/',
+                'ESP32-P4': { 0: '/manifests/esp32p4/', 1: '/manifests/esp32p4/', 3: '/manifests/esp32p4-rev3/' }[major],
+            }[chip];
+        }
+
+        function showBoard(chip, description) {
+            const [revision = ''] = description.match(/revision v[\d.]+/) ?? [];
+            const name = chip + (revision && `, chip ${revision}`);
+            const path = manifestPathFor(chip, description);
+            // The current release comes before the old ones, so the first match is the newest build
+            const device = path && document.querySelector(`input[name="device"][value^="${path}"]`);
+            if (!device) {
+                return `Your board has an ${name}. There is no MicroPythonOS build for it here, so please don't install one of these.`;
+            }
+            device.checked = true;
+            updateManifest();
+            return `Your board has an ${name}. The build for it is now selected below. ` +
+                'The board waits in bootloader mode, ready to install. To use it without installing, press its reset button.';
+        }
+
+        // Reads the chip with the library that the install button also uses. It never writes to the board.
+        async function checkBoard() {
+            const button = document.querySelector('#boardCheck button');
+            const status = document.querySelector('#boardCheck [role="status"]');
+            let port;
+            try {
+                port = await navigator.serial.requestPort();
+            } catch (error) {
+                // Closing the list without choosing a board isn't an error
+                if (error.name !== 'NotFoundError') status.textContent = `Error: ${error.message}`;
+                return;
+            }
+
+            button.disabled = true;
+            status.textContent = 'Checking your board. This can take about 10 seconds…';
+            let transport;
+            try {
+                const { ESPLoader, Transport } = await import('https://unpkg.com/esptool-js@0.7.1/bundle.js');
+                transport = new Transport(port);
+                const terminal = { clean() { }, write() { }, writeLine() { } };
+                const loader = new ESPLoader({ transport, baudrate: 115200, terminal });
+                await loader.connect();
+                status.textContent = showBoard(loader.chip.CHIP_NAME, await loader.chip.getChipDescription(loader));
+            } catch (error) {
+                console.error(error);
+                status.textContent = transport
+                    ? "Couldn't read your board's chip. Close any other page or program that's using the board, and put it in " +
+                        'bootloader mode, as described below under How to Use. Then check again.'
+                    : "Couldn't load the board check. Check your internet connection and try again.";
+            }
+            // No reset here: a board that was put in bootloader mode by hand would leave it before the installation
+            if (port.readable) await transport.disconnect().catch(console.error);
+            button.disabled = false;
+        }
+
         function toggleOldReleases() {
             const section = document.getElementById('oldReleasesSection');
             const button = event.target;
@@ -596,6 +685,8 @@
                 installButton.classList.add('install-button-disabled');
                 installButton.querySelector('.cta-button').style.pointerEvents = 'none'; // Disable clicks on the inner button
             }
+            // Chrome on Android only lists Bluetooth devices here, so the check can't reach a board
+            document.querySelector('#boardCheck').hidden = !navigator.serial || /Android/.test(navigator.userAgent);
         });
     </script>
 </body>
