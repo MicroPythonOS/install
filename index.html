@@ -494,16 +494,17 @@
                         </div>
                     </div>
                     <div class="data-warning">
-                        <h3>&#9888;&#65039; Already running MicroPythonOS? This can erase your data.</h3>
+                        <h3>&#9888;&#65039; Already running MicroPythonOS? Installing here erases your data.</h3>
                         <p>This installer performs a <strong>clean install</strong>, not an update:</p>
                         <ul>
-                            <li>If you select <strong>"Erase device"</strong> during installation, your storage
-                                partition — installed apps, WiFi credentials, wallet-display configs, Nostr
-                                keys/npub and all other user data — <strong>will certainly be erased</strong>.</li>
-                            <li>Even without erasing, the new version <strong>might use a different partition
-                                layout</strong> than the one on your device (this can happen from time to time as
-                                MicroPythonOS evolves). In that case your storage partition is reformatted on
-                                first boot, without any prompt.</li>
+                            <li><strong>Version 0.22.0 and newer always replace your storage partition</strong>,
+                                whether you select "Erase device" or not. Installed apps, WiFi credentials,
+                                wallet-display configs, Nostr keys/npub and all other user data
+                                <strong>will be lost</strong>.</li>
+                            <li>Older versions erase it too if you select <strong>"Erase device"</strong>. Even
+                                without that, they <strong>might use a different partition layout</strong> than the
+                                one on your device. In that case your storage partition is reformatted on first
+                                boot, without any prompt.</li>
                             <li>The supported way to update an installed device is the built-in
                                 <strong>OSUpdate</strong> app (over-the-air update), which preserves all your
                                 data — see <a href="https://docs.micropythonos.com/getting-started/updating/">Updating</a>.</li>
