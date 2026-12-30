@@ -1,0 +1,140 @@
+{
+  "latest": "0.25.0",
+  "releases": [
+    {
+      "version": "0.25.0",
+      "minor": "0.25",
+      "targets": [
+        "esp32",
+        "esp32s3",
+        "esp32p4",
+        "esp32p4-rev3"
+      ]
+    },
+    {
+      "version": "0.24.0",
+      "minor": "0.24",
+      "targets": [
+        "esp32",
+        "esp32s3",
+        "esp32p4"
+      ]
+    },
+    {
+      "version": "0.23.1",
+      "minor": "0.23",
+      "targets": [
+        "esp32",
+        "esp32s3",
+        "esp32p4"
+      ]
+    },
+    {
+      "version": "0.22.0",
+      "minor": "0.22",
+      "targets": [
+        "esp32",
+        "esp32s3",
+        "esp32p4"
+      ]
+    },
+    {
+      "version": "0.21.2",
+      "minor": "0.21",
+      "targets": [
+        "esp32",
+        "esp32s3",
+        "esp32p4"
+      ]
+    },
+    {
+      "version": "0.20.0",
+      "minor": "0.20",
+      "targets": [
+        "esp32",
+        "esp32s3",
+        "esp32p4"
+      ]
+    },
+    {
+      "version": "0.19.0",
+      "minor": "0.19",
+      "targets": [
+        "esp32",
+        "esp32s3"
+      ]
+    },
+    {
+      "version": "0.18.1",
+      "minor": "0.18",
+      "targets": [
+        "esp32",
+        "esp32s3"
+      ]
+    },
+    {
+      "version": "0.17.3",
+      "minor": "0.17",
+      "targets": [
+        "esp32",
+        "esp32s3"
+      ]
+    },
+    {
+      "version": "0.16.1",
+      "minor": "0.16",
+      "targets": [
+        "esp32",
+        "esp32s3"
+      ]
+    },
+    {
+      "version": "0.15.1",
+      "minor": "0.15",
+      "targets": [
+        "esp32",
+        "esp32s3"
+      ]
+    },
+    {
+      "version": "0.14.2",
+      "minor": "0.14",
+      "targets": [
+        "esp32",
+        "esp32s3"
+      ]
+    },
+    {
+      "version": "0.13.0",
+      "minor": "0.13",
+      "targets": [
+        "esp32",
+        "esp32s3"
+      ]
+    },
+    {
+      "version": "0.12.2",
+      "minor": "0.12",
+      "targets": [
+        "esp32",
+        "esp32s3"
+      ]
+    },
+    {
+      "version": "0.11.2",
+      "minor": "0.11",
+      "targets": [
+        "esp32",
+        "esp32s3"
+      ]
+    },
+    {
+      "version": "0.10.0",
+      "minor": "0.10",
+      "targets": [
+        "esp32",
+        "esp32s3"
+      ]
+    }
+  ]
+}

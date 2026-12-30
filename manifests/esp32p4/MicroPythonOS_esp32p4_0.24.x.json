@@ -2,7 +2,7 @@
   "name": "MicroPythonOS",
   "version": "0.24.0",
   "funding_url": "https://MicroPythonOS.com",
-  "new_install_prompt_erase": true,
+  "new_install_prompt_erase": false,
   "builds": [
     {
       "chipFamily": "ESP32-P4",

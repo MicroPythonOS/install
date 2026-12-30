@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MicroPythonOS Installer</title>
+    <title>MicroPythonOS Web Flasher</title>
     <!-- Favicons -->
     <link rel="apple-touch-icon" sizes="180x180" href="https://micropythonos.com/images/apple-touch-icon.png">
     <link rel="icon" type="image/png" sizes="16x16" href="https://micropythonos.com/images/favicon-16x16.png">
@@ -14,11 +14,24 @@
     <link rel="icon" type="image/png" sizes="192x192" href="https://micropythonos.com/images/favicon-192x192.png">
     <link rel="icon" type="image/png" sizes="512x512" href="https://micropythonos.com/images/favicon-512x512.png">
     <!-- End Favicons -->
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500&family=Roboto:wght@400;500&display=swap"
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600&family=Roboto:wght@400;500;700&display=swap"
         rel="stylesheet">
     <script type="module" src="https://unpkg.com/esp-web-tools@10/dist/web/install-button.js?module"></script>
+    <script src="https://micropythonos.com/supported_devices/devices.js"></script>
     <style>
-        /* Reset default styles */
+        :root {
+            --navy: #0A4D68;
+            --navy-deep: #1A2E44;
+            --cream: #F8EDE3;
+            --coral: #FF6B6B;
+            --coral-light: #FF8E8E;
+            --ink: #1A2E44;
+            --muted: #5b6b7a;
+            --line: #e7ddd3;
+            --card: #ffffff;
+            --radius: 18px;
+        }
+
         * {
             margin: 0;
             padding: 0;
@@ -26,166 +39,414 @@
             font-family: 'Roboto', sans-serif;
         }
 
+        [hidden] {
+            display: none !important;
+        }
+
         body {
-            background: #F8EDE3;
-            color: #1A2E44;
-            line-height: 1.6;
+            background: var(--cream);
+            color: var(--ink);
+            line-height: 1.55;
             overflow-x: hidden;
         }
 
-        main {
-            padding: 0 20px;
-            /* Add padding to the body */
+        button, input, select {
+            font: inherit;
+        }
+
+        img {
+            max-width: 100%;
         }
 
         .container {
-            max-width: 1200px;
+            max-width: 1080px;
             margin: 0 auto;
-            padding: 0;
-            /* Remove padding from the container */
-            overflow-wrap: break-word;
+            padding: 0 20px;
         }
 
-        /* Header Styles */
+        code {
+            background: #eef4f7;
+            color: var(--navy);
+            border-radius: 5px;
+            padding: 1px 6px;
+            font-size: 0.88em;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        }
+
+        /* Header */
         header {
-            background: linear-gradient(135deg, #0A4D68 0%, #1A2E44 100%);
-            /* background-color: #0A4D68; */
-            color: #F8EDE3;
+            background:
+                radial-gradient(circle at 15% 15%, rgba(255, 107, 107, 0.22), transparent 42%),
+                radial-gradient(circle at 85% 0%, rgba(77, 208, 225, 0.18), transparent 40%),
+                linear-gradient(135deg, #0A4D68 0%, #1A2E44 100%);
+            color: var(--cream);
             text-align: center;
-            padding: 120px 20px 80px;
+            padding: 46px 20px 78px;
             position: relative;
-            overflow: hidden;
         }
 
         header .logo-header {
-            height: 120px;
+            height: 66px;
             width: auto;
-            margin-bottom: 15px;
+            max-width: 90%;
+            margin-bottom: 10px;
         }
 
         header p {
-            font-size: 1.5rem;
+            font-size: 1.15rem;
             opacity: 0.9;
-            margin-bottom: 20px;
         }
 
-        /* Main Section */
-        .installer-section {
-            padding: 60px 0;
-            text-align: center;
-            background: #fff;
-            border-radius: 15px;
-            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
-            margin: 60px 0;
-        }
-
-        h2 {
+        h1, h2, h3 {
             font-family: 'Poppins', sans-serif;
-            font-size: 2.2rem;
-            margin-bottom: 20px;
-            color: #0A4D68;
-
-            text-align: center;
+            font-weight: 600;
         }
 
-        .installer-section p {
-            max-width: 600px;
-            margin: 0 auto 1.5rem;
-            color: #1A2E44;
+        main {
+            padding-bottom: 40px;
         }
 
-        .device-selection {
-            max-width: 600px;
-            margin: 0 auto 1.5rem;
-            text-align: right;
+        /* Wizard */
+        .wizard {
+            max-width: 860px;
+            margin: -42px auto 0;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            position: relative;
+            z-index: 2;
         }
 
-        .device-selection label p {
-            margin: 0 1.5rem;
-
+        .step-card {
+            background: var(--card);
+            border: 1px solid rgba(10, 77, 104, 0.08);
+            border-radius: var(--radius);
+            box-shadow: 0 14px 36px rgba(26, 46, 68, 0.11);
+            padding: 26px 28px;
         }
 
-        .device-selection label {
+        .step-heading {
+            display: flex;
+            gap: 14px;
+            align-items: flex-start;
+            margin-bottom: 18px;
+        }
+
+        .step-num {
+            flex: 0 0 auto;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--navy), #126d92);
+            color: #fff;
+            font-family: 'Poppins', sans-serif;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 10px rgba(10, 77, 104, 0.25);
+        }
+
+        .step-heading h2 {
+            font-size: 1.3rem;
+            color: var(--navy);
+            line-height: 1.25;
+        }
+
+        .step-heading p {
+            color: var(--muted);
+            font-size: 0.94rem;
+            margin-top: 2px;
+        }
+
+        /* Device picker */
+        .device-picker {
+            width: 100%;
+            border: 2px dashed #c8d6de;
+            background: #fbfdfe;
+            border-radius: 14px;
+            padding: 16px 18px;
+            cursor: pointer;
+            text-align: left;
+            color: var(--ink);
+            transition: border-color 0.2s ease, background 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+        }
+
+        .device-picker:hover,
+        .device-picker:focus-visible {
+            border-color: var(--navy);
+            background: #f3fafc;
+            box-shadow: 0 6px 18px rgba(10, 77, 104, 0.12);
+            outline: none;
+        }
+
+        .device-picker.has-selection {
+            border-style: solid;
+            border-color: #d9e4ea;
+            background: #fff;
+            padding: 12px 16px;
+        }
+
+        .device-picker .picker-row {
             display: flex;
             align-items: center;
-            margin: 0.5rem 0;
-            font-size: 1.1rem;
-            color: #1A2E44;
-            text-align: left;
+            gap: 14px;
         }
 
-        .cta-button {
-            display: inline-block;
-            background: linear-gradient(45deg, #FF6B6B, #FF8E8E);
-            color: #F8EDE3;
-            padding: 12px 24px;
-            text-decoration: none;
-            border-radius: 25px;
+        .picker-icon {
+            width: 46px;
+            height: 46px;
+            flex: 0 0 auto;
+            border-radius: 12px;
+            background: #e8f3f7;
+            color: var(--navy);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .picker-copy {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+
+        .picker-copy strong {
+            font-size: 1.05rem;
+            color: var(--navy-deep);
+        }
+
+        .picker-copy span {
+            color: var(--muted);
+            font-size: 0.9rem;
+        }
+
+        .picker-arrow {
+            font-size: 1.5rem;
+            color: var(--navy);
+            line-height: 1;
+        }
+
+        .picker-thumb {
+            width: 68px;
+            height: 68px;
+            flex: 0 0 auto;
+            object-fit: contain;
+            background: #f5f8fa;
+            border: 1px solid #edf2f5;
+            border-radius: 12px;
+            padding: 4px;
+        }
+
+        .picker-thumb[hidden] {
+            display: none;
+        }
+
+        .change-link {
+            flex: 0 0 auto;
+            background: #fff0ef;
+            color: #c94848;
+            border-radius: 20px;
+            padding: 6px 14px;
+            font-size: 0.88rem;
             font-weight: 500;
-            font-size: large;
-            transition: transform 0.3s ease, box-shadow 0.3s ease;
-            animation: fadeIn 1s ease-in 0.6s both;
-            margin: 5px;
-            border: none;
+            white-space: nowrap;
         }
 
-        .cta-button:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 5px 15px rgba(255, 107, 107, 0.4);
-        }
-
-        esp-web-install-button {
+        .mcu-badge {
             display: inline-block;
-            margin: 0.5rem 0;
+            align-self: flex-start;
+            background: #e8f3f7;
+            color: var(--navy);
+            border-radius: 20px;
+            padding: 2px 10px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            letter-spacing: 0.03em;
+            margin-top: 4px;
         }
 
-        esp-web-install-button.install-button-disabled .cta-button {
-            background: #cccccc;
-            color: #666666;
-            cursor: not-allowed;
-            transform: none;
-            box-shadow: none;
-        }
-
-        esp-web-install-button .unsupported-msg {
-            color: red;
-            font-weight: bold;
-        }
-
+        /* Board check */
         .board-check {
-            margin: 16px 0 24px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px 16px;
+            margin-top: 14px;
         }
 
-        .board-check button {
-            background: #0A4D68;
-            color: #F8EDE3;
-            border: none;
-            border-radius: 8px;
-            padding: 10px 20px;
-            margin: 8px 0;
+        .board-check p {
+            flex: 1 1 320px;
+            color: var(--muted);
+            font-size: 0.92rem;
+        }
+
+        .board-check strong {
+            color: var(--navy-deep);
+            font-weight: 500;
+        }
+
+        .board-check .check-status {
+            flex-basis: 100%;
+            color: var(--ink);
+        }
+
+        .board-check .check-status:empty {
+            display: none;
+        }
+
+        .check-button {
+            background: #fff;
+            color: var(--navy);
+            border: 1px solid var(--navy);
+            border-radius: 20px;
+            padding: 8px 18px;
+            font-size: 0.95rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background 0.15s ease;
+        }
+
+        .check-button:hover:not(:disabled),
+        .check-button:focus-visible {
+            background: #e8f3f7;
+        }
+
+        .check-button:disabled {
+            border-color: #cfd6db;
+            color: #8a96a0;
+            cursor: not-allowed;
+        }
+
+        /* Revision / generic boxes */
+        .revision-box,
+        .generic-box {
+            margin-top: 14px;
+            background: #f6fafc;
+            border: 1px solid #dcebf1;
+            border-radius: 12px;
+            padding: 14px 16px;
+        }
+
+        .revision-box[hidden],
+        .generic-box[hidden] {
+            display: none;
+        }
+
+        .revision-title {
+            font-weight: 500;
+            color: var(--navy-deep);
+            margin-bottom: 10px;
+        }
+
+        .revision-options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .revision-option {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: #fff;
+            border: 1px solid #cfdde5;
+            border-radius: 10px;
+            padding: 9px 14px;
+            cursor: pointer;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+        }
+
+        .revision-option:hover {
+            border-color: var(--navy);
+        }
+
+        .revision-option:has(input:checked) {
+            border-color: var(--navy);
+            background: #eef7fa;
+            box-shadow: 0 0 0 2px rgba(10, 77, 104, 0.12);
+        }
+
+        .revision-option input {
+            accent-color: var(--navy);
+        }
+
+        .revision-note {
+            color: var(--muted);
+            font-size: 0.86rem;
+            margin-top: 8px;
+        }
+
+        .revision-note a {
+            color: var(--navy);
+        }
+
+        .generic-box label {
+            display: block;
+            font-weight: 500;
+            color: var(--navy-deep);
+            margin-bottom: 8px;
+        }
+
+        .form-row {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .form-row label {
+            font-weight: 500;
+            color: var(--navy-deep);
+            font-size: 0.95rem;
+        }
+
+        select {
+            width: 100%;
+            background: #fff;
+            border: 1px solid #cfdde5;
+            border-radius: 11px;
+            padding: 11px 14px;
+            color: var(--ink);
             font-size: 1rem;
             cursor: pointer;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
         }
 
-        .board-check button:disabled {
-            background: #cccccc;
-            color: #666666;
+        select:hover,
+        select:focus {
+            border-color: var(--navy);
+            box-shadow: 0 0 0 3px rgba(10, 77, 104, 0.12);
+            outline: none;
+        }
+
+        select:disabled {
+            background: #f3f5f6;
+            color: #8a96a0;
             cursor: not-allowed;
         }
 
+        .firmware-summary {
+            margin-top: 12px;
+            color: var(--muted);
+            font-size: 0.92rem;
+        }
+
+        /* Warning */
         .data-warning {
-            background: #FFF4E5;
-            border: 2px solid #FF6B6B;
+            background: #fff7ec;
+            border: 1px solid #ffd0a8;
+            border-left: 5px solid var(--coral);
             border-radius: 12px;
-            padding: 16px 20px;
-            margin: 16px auto;
-            max-width: 640px;
+            padding: 16px 18px;
+            margin-bottom: 20px;
             text-align: left;
         }
 
         .data-warning h3 {
-            color: #C0392B;
-            margin-bottom: 8px;
+            color: #b83b2c;
+            font-size: 1.02rem;
+            margin-bottom: 6px;
         }
 
         .data-warning ul {
@@ -193,64 +454,385 @@
         }
 
         .data-warning li {
-            margin-bottom: 6px;
+            margin-bottom: 5px;
+            font-size: 0.92rem;
+            color: #4b3a2f;
         }
 
-        .instructions-section {
-            margin: 60px 0;
-            background: #fff;
-            padding: 40px;
-            border-radius: 15px;
-            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
-            animation: fadeInUp 1s ease-in;
-
+        .data-warning a {
+            color: var(--navy);
         }
 
-        .instructions {
-            text-align: left;
-            padding: 1.5rem;
-            border-radius: 8px;
-
+        /* Flash actions */
+        .flash-actions {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
         }
 
-        .instructions h3 {
-            font-family: 'Poppins', sans-serif;
-            font-size: 1.8rem;
-            margin-bottom: 1rem;
-            color: #0A4D68;
+        .cta-button {
+            display: inline-block;
+            background: linear-gradient(45deg, var(--coral), var(--coral-light));
+            color: #fff;
+            padding: 14px 34px;
+            border: none;
+            border-radius: 30px;
+            font-weight: 500;
+            font-size: 1.1rem;
+            cursor: pointer;
+            text-decoration: none;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            box-shadow: 0 8px 20px rgba(255, 107, 107, 0.35);
         }
 
-        .instructions ol {
-            padding-left: 1.5rem;
-            /* margin-bottom: 1rem; */
-            color: #1A2E44;
-            margin: 0 auto 1.5rem;
-            max-width: 800px;
+        .cta-button:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 11px 26px rgba(255, 107, 107, 0.45);
         }
 
-        .instructions li {
-            margin-bottom: 0.5rem;
+        .cta-button:disabled {
+            background: #cfd6db;
+            color: #f7f9fa;
+            cursor: not-allowed;
+            box-shadow: none;
+            transform: none;
         }
 
-        .instructions p {
-            color: #1A2E44;
+        esp-web-install-button {
+            display: inline-block;
         }
 
-        /* Footer Styles */
-        footer {
-            background: #1A2E44;
-            color: #F8EDE3;
+        esp-web-install-button.install-button-disabled .cta-button {
+            background: #cfd6db;
+            color: #f7f9fa;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        esp-web-install-button .unsupported-msg {
+            color: #b83b2c;
+            font-weight: 500;
+            max-width: 460px;
+        }
+
+        .flash-hint {
+            color: var(--muted);
+            font-size: 0.92rem;
             text-align: center;
-            padding: 30px 20px;
-            margin-top: 60px;
+            min-height: 1.4em;
         }
 
-        footer p {
+        /* Help section */
+        .help-section {
+            max-width: 860px;
+            margin: 40px auto 0;
+        }
+
+        .help-section > h2 {
+            text-align: center;
+            color: var(--navy);
+            font-size: 1.6rem;
+            margin-bottom: 18px;
+        }
+
+        .help-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+            gap: 18px;
+        }
+
+        .help-card {
+            background: #fff;
+            border: 1px solid rgba(10, 77, 104, 0.08);
+            border-radius: 16px;
+            padding: 22px 24px;
+            box-shadow: 0 8px 22px rgba(26, 46, 68, 0.07);
+        }
+
+        .help-card h3 {
+            color: var(--navy);
+            font-size: 1.05rem;
             margin-bottom: 10px;
         }
 
+        .help-card ol {
+            margin: 10px 0 0 20px;
+            color: var(--ink);
+        }
+
+        .help-card li {
+            margin-bottom: 7px;
+        }
+
+        .help-card p {
+            margin-bottom: 8px;
+        }
+
+        .help-card .small {
+            font-size: 0.88rem;
+            color: var(--muted);
+        }
+
+        .help-card a {
+            color: var(--navy);
+        }
+
+        /* Device modal */
+        dialog.device-modal {
+            border: none;
+            border-radius: 20px;
+            padding: 0;
+            width: min(980px, 94vw);
+            height: min(86vh, 820px);
+            max-height: 88vh;
+            background: #fff;
+            color: var(--ink);
+            box-shadow: 0 24px 70px rgba(10, 30, 45, 0.35);
+            overflow: hidden;
+        }
+
+        dialog.device-modal[open] {
+            display: flex;
+            flex-direction: column;
+        }
+
+        dialog.device-modal::backdrop {
+            background: rgba(10, 30, 45, 0.62);
+            backdrop-filter: blur(3px);
+        }
+
+        .modal-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 16px;
+            padding: 22px 24px 14px;
+            border-bottom: 1px solid #eef2f5;
+        }
+
+        .modal-head h2 {
+            color: var(--navy);
+            font-size: 1.4rem;
+        }
+
+        .modal-head p {
+            color: var(--muted);
+            font-size: 0.92rem;
+        }
+
+        .modal-close {
+            background: #f1f5f7;
+            border: none;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            font-size: 1.4rem;
+            line-height: 1;
+            color: var(--navy-deep);
+            cursor: pointer;
+            flex: 0 0 auto;
+        }
+
+        .modal-close:hover {
+            background: #e3ebef;
+        }
+
+        .modal-toolbar {
+            padding: 14px 24px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: center;
+            background: #fafcfd;
+            border-bottom: 1px solid #eef2f5;
+        }
+
+        .modal-toolbar input[type="search"] {
+            flex: 1 1 260px;
+            min-width: 0;
+            border: 1px solid #cfdde5;
+            border-radius: 10px;
+            padding: 10px 14px;
+            font-size: 0.95rem;
+            outline: none;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .modal-toolbar input[type="search"]:focus {
+            border-color: var(--navy);
+            box-shadow: 0 0 0 3px rgba(10, 77, 104, 0.12);
+        }
+
+        .mcu-filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .filter-chip {
+            border: 1px solid #cfdde5;
+            background: #fff;
+            color: var(--navy-deep);
+            border-radius: 20px;
+            padding: 6px 13px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+        }
+
+        .filter-chip:hover {
+            border-color: var(--navy);
+        }
+
+        .filter-chip.active {
+            background: var(--navy);
+            border-color: var(--navy);
+            color: #fff;
+        }
+
+        .device-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            gap: 14px;
+            padding: 18px 24px;
+            overflow-y: auto;
+            flex: 1 1 auto;
+            align-content: start;
+        }
+
+        .device-card {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            background: #fff;
+            border: 1px solid #e5ecf0;
+            border-radius: 14px;
+            padding: 12px 12px 14px;
+            cursor: pointer;
+            color: inherit;
+            transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .device-card:hover,
+        .device-card:focus-visible {
+            transform: translateY(-3px);
+            border-color: var(--navy);
+            box-shadow: 0 10px 22px rgba(10, 77, 104, 0.14);
+            outline: none;
+        }
+
+        .device-card.selected {
+            border: 2px solid var(--navy);
+            box-shadow: 0 0 0 3px rgba(10, 77, 104, 0.13);
+            padding: 11px 11px 13px;
+        }
+
+        .device-card.selected::after {
+            content: "✓";
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: var(--navy);
+            color: #fff;
+            font-size: 0.8rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .device-card img {
+            width: 100%;
+            height: 100px;
+            object-fit: contain;
+            background: #f6f8fa;
+            border-radius: 10px;
+            margin-bottom: 10px;
+        }
+
+        .device-card .mcu-badge {
+            margin: 0 0 6px;
+        }
+
+        .device-card h3 {
+            font-size: 0.9rem;
+            line-height: 1.3;
+            color: var(--navy-deep);
+            margin-bottom: 4px;
+        }
+
+        .device-card p {
+            font-size: 0.78rem;
+            color: var(--muted);
+            line-height: 1.3;
+        }
+
+        .no-results {
+            padding: 32px 24px;
+            text-align: center;
+            color: var(--muted);
+        }
+
+        .modal-foot {
+            padding: 12px 24px 18px;
+            border-top: 1px solid #eef2f5;
+            background: #fafcfd;
+        }
+
+        .generic-option {
+            width: 100%;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            background: #fff;
+            border: 1px dashed #b9cdd8;
+            border-radius: 11px;
+            padding: 10px 16px;
+            color: var(--navy);
+            cursor: pointer;
+            transition: border-color 0.15s ease, background 0.15s ease;
+        }
+
+        .generic-option:hover {
+            border-color: var(--navy);
+            background: #f3fafc;
+        }
+
+        .generic-option span {
+            color: var(--muted);
+            font-size: 0.9rem;
+        }
+
+        .generic-option strong {
+            font-weight: 500;
+            color: var(--navy);
+            font-size: 0.95rem;
+        }
+
+        /* Footer */
+        footer {
+            background: var(--navy-deep);
+            color: var(--cream);
+            text-align: center;
+            padding: 28px 20px;
+            margin-top: 50px;
+        }
+
+        footer p {
+            margin-bottom: 6px;
+            font-size: 0.92rem;
+        }
+
         footer a {
-            color: #FF6B6B;
+            color: var(--coral);
             text-decoration: none;
         }
 
@@ -258,84 +840,48 @@
             text-decoration: underline;
         }
 
-        /* Old Releases Toggle */
-        .old-releases-toggle {
-            display: block;
-            margin: 0.8rem auto 0.5rem auto;
-            padding: 8px 16px;
-            background: #F8EDE3;
-            border: 1px solid #0A4D68;
-            border-radius: 20px;
-            cursor: pointer;
-            font-size: 0.9rem;
-            color: #0A4D68;
-            transition: all 0.2s ease;
-            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
-        }
-
-        .old-releases-toggle:hover {
-            background: #E0D8D0;
-            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
-            transform: translateY(-1px);
-        }
-
-        .old-releases-toggle:active {
-            transform: translateY(0);
-            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-        }
-
-        .old-releases-section {
-            max-height: 0;
-            overflow: hidden;
-            transition: max-height 0.3s ease-out;
-        }
-
-        .old-releases-section.expanded {
-            max-height: 800px;
-        }
-
-        .old-releases-label {
-            font-size: 0.95rem;
-            color: #7f8c8d;
-            display: block;
-            text-align: center;
-        }
-
-        /* Responsive Design */
-        @media (max-width: 768px) {
-            header .logo-header {
-                height: 80px;
-                width: 100%;
+        @media (max-width: 640px) {
+            header {
+                padding: 34px 16px 66px;
             }
 
-            header h1 {
-                font-size: 2.5rem;
+            header .logo-header {
+                height: 48px;
             }
 
             header p {
-                font-size: 1.2rem;
+                font-size: 1rem;
             }
 
-            .installer-section h2 {
-                font-size: 1.8rem;
+            .step-card {
+                padding: 20px 18px;
             }
 
-            .container {
-                padding: 0 15px;
+            .change-link {
+                padding: 5px 10px;
+                font-size: 0.8rem;
             }
 
-            .device-selection label {
-                margin: 0.5rem 0;
-            }
-        }
-
-        @media (max-width: 480px) {
-            header h1 {
-                font-size: 2rem;
+            .picker-thumb {
+                width: 54px;
+                height: 54px;
             }
 
-            .installer-section {
-                padding: 20px;
+            .modal-head,
+            .modal-toolbar,
+            .device-grid,
+            .modal-foot {
+                padding-left: 16px;
+                padding-right: 16px;
+            }
+
+            .device-grid {
+                grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+                gap: 10px;
+            }
+
+            .device-card img {
+                height: 92px;
             }
         }
     </style>
@@ -344,350 +890,803 @@
 <body>
     <header>
         <div class="container">
-            <!-- Logo -->
             <img src="https://micropythonos.com/images/MicroPythonOS-logo-white(alpha)-long.svg"
                 alt="MicroPythonOS Logo" class="logo-header">
-            <p>Effortlessly install MicroPythonOS on your microcontroller.</p>
+            <p>Install MicroPythonOS on your device in three easy steps.</p>
         </div>
     </header>
     <main>
         <div class="container">
-
-            <section class="installer-section">
-                <div class="container">
-                    <h2>Install MicroPythonOS</h2>
-                    <p>Click the button below to flash MicroPythonOS onto your ESP device using WebSerial. Ensure
-                        your device is connected via USB and you're using a supported browser (e.g., Chrome or Edge).
-                    </p>
-                    <p>Don't have a device yet? Get one of the <a
-                            href="https://docs.micropythonos.com/getting-started/supported-hardware/">supported devices</a>.<br/>
-                        Or check out <a href="https://docs.micropythonos.com">the docs</a> to see how you can run it on
-                        your
-                        desktop PC.</p>
-                </div>
-            </section>
-
-            <section class="installer-section">
-                <div class="container">
-                    <h2>Select Version</h2>
-                    <div class="board-check" id="boardCheck" hidden>
-                        <p>Not sure which one your board needs? Connect it via USB and let this page read its chip.
-                            Nothing is installed or changed.</p>
-                        <button type="button" onclick="checkBoard()">Check my board</button>
-                        <p role="status"></p>
+            <div class="wizard">
+                <!-- Step 1 -->
+                <section class="step-card" id="step-device">
+                    <div class="step-heading">
+                        <span class="step-num">1</span>
+                        <div>
+                            <h2>Select your device</h2>
+                            <p>Pick your board from the gallery &mdash; no chip names to remember.</p>
+                        </div>
                     </div>
-                    <div class="device-selection">
+                    <button type="button" class="device-picker" id="devicePicker" aria-haspopup="dialog">
+                        <div class="picker-row" id="pickerEmpty">
+                            <span class="picker-icon" aria-hidden="true">
+                                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                    <rect x="6" y="6" width="12" height="12" rx="2"></rect>
+                                    <path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"></path>
+                                </svg>
+                            </span>
+                            <span class="picker-copy">
+                                <strong>Choose your device</strong>
+                                <span>Browse all supported boards with pictures</span>
+                            </span>
+                            <span class="picker-arrow" aria-hidden="true">›</span>
+                        </div>
+                        <div class="picker-row" id="pickerSelected" hidden>
+                            <img class="picker-thumb" id="selectedDeviceImage" src="" alt="" hidden>
+                            <span class="picker-copy">
+                                <span>Selected device</span>
+                                <strong id="selectedDeviceName"></strong>
+                                <span class="mcu-badge" id="selectedDeviceMcu"></span>
+                            </span>
+                            <span class="change-link">Change</span>
+                        </div>
+                    </button>
 
-                        <label><input type="radio" checked="checked" name="device" value="/manifests/esp32s3/MicroPythonOS_esp32s3_0.25.x.json" onchange="updateManifest()">
-                            <p>Unified build for all supported ESP32-S3 devices: version 0.25.0</p>
-                        </label>
-                         <label><input type="radio" name="device" value="/manifests/esp32/MicroPythonOS_esp32_0.25.x.json" onchange="updateManifest()">
-                            <p>Unified build for all supported ESP32 devices: version 0.25.0</p>
-                        </label>
-                         <label><input type="radio" name="device" value="/manifests/esp32p4/MicroPythonOS_esp32p4_0.25.x.json" onchange="updateManifest()">
-                            <p>Unified build for all supported ESP32-P4 devices: version 0.25.0. Only for ESP32-P4 chip revisions v0.x and v1.x, not v3.x.</p>
-                        </label>
-                         <label><input type="radio" name="device" value="/manifests/esp32p4-rev3/MicroPythonOS_esp32p4-rev3_0.25.x.json" onchange="updateManifest()">
-                            <p>Unified build for all supported ESP32-P4 devices: version 0.25.0. Only for ESP32-P4 chip revision v3.x, not v0.x or v1.x.</p>
-                        </label>
+                    <div class="board-check" id="boardCheck" hidden>
+                        <p><strong>Not sure which chip your board has?</strong> Connect it via USB and let this page
+                            read it. Nothing is installed or changed.</p>
+                        <button type="button" class="check-button" id="checkButton">Check my board</button>
+                        <p class="check-status" id="checkStatus" role="status"></p>
+                    </div>
 
-                        <br />
+                    <div class="revision-box" id="revisionBox" hidden>
+                        <p class="revision-title">Which ESP32-P4 chip revision does your board have?</p>
+                        <div class="revision-options" id="revisionOptions"></div>
+                        <p class="revision-note">
+                            Not sure? Check the tiny print on the ESP32-P4 chip, or the board's documentation.
+                            The two revisions need different firmware images.
+                            <a href="https://docs.micropythonos.com/getting-started/waveshare-esp32-p4-wifi6-touch-lcd-4-3/"
+                                target="_blank" rel="noopener">Read the board guide</a>.
+                        </p>
+                    </div>
 
-                        <button class="old-releases-toggle" onclick="toggleOldReleases()">Show old releases ▼</button>
+                    <div class="generic-box" id="genericBox" hidden>
+                        <label for="genericTarget">Select the exact ESP32 chip on your board</label>
+                        <select id="genericTarget">
+                            <option value="esp32">ESP32</option>
+                            <option value="esp32s3" selected>ESP32-S3</option>
+                            <option value="esp32p4">ESP32-P4 (chip revision v0.x / v1.x)</option>
+                            <option value="esp32p4-rev3">ESP32-P4 (chip revision v3.x)</option>
+                        </select>
+                    </div>
+                </section>
 
-                        <div id="oldReleasesSection" class="old-releases-section">
-                        	<div class="old-releases-label">These old releases are only here for archival, reverting, testing or troubleshooting.</div>
+                <!-- Step 2 -->
+                <section class="step-card" id="step-firmware">
+                    <div class="step-heading">
+                        <span class="step-num">2</span>
+                        <div>
+                            <h2>Select firmware</h2>
+                            <p>Use the latest release unless you need to troubleshoot or roll back.</p>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <label for="releaseSelect">MicroPythonOS version</label>
+                        <select id="releaseSelect" disabled>
+                            <option>Loading releases&hellip;</option>
+                        </select>
+                    </div>
+                    <p class="firmware-summary" id="firmwareSummary">Loading firmware versions&hellip;</p>
+                </section>
 
-				<label><input type="radio" name="device" value="/manifests/esp32s3/MicroPythonOS_esp32s3_0.24.x.json" onchange="updateManifest()">
-				    <p>Unified build for all supported ESP32-S3 devices: version 0.24.0</p>
-				</label>
-				 <label><input type="radio" name="device" value="/manifests/esp32/MicroPythonOS_esp32_0.24.x.json" onchange="updateManifest()">
-				    <p>Unified build for all supported ESP32 devices: version 0.24.0</p>
-				</label>
-				 <label><input type="radio" name="device" value="/manifests/esp32p4/MicroPythonOS_esp32p4_0.24.x.json" onchange="updateManifest()">
-				    <p>Unified build for all supported ESP32-P4 devices: version 0.24.0. Only for ESP32-P4 chip revisions v0.x and v1.x, not v3.x.</p>
-				</label>
-
-				<label><input type="radio" name="device" value="/manifests/esp32s3/MicroPythonOS_esp32s3_0.23.x.json" onchange="updateManifest()">
-				    <p>Unified build for all supported ESP32-S3 devices: version 0.23.1</p>
-				</label>
-				 <label><input type="radio" name="device" value="/manifests/esp32/MicroPythonOS_esp32_0.23.x.json" onchange="updateManifest()">
-				    <p>Unified build for all supported ESP32 devices: version 0.23.1</p>
-				</label>
-				 <label><input type="radio" name="device" value="/manifests/esp32p4/MicroPythonOS_esp32p4_0.23.x.json" onchange="updateManifest()">
-				    <p>Unified build for all supported ESP32-P4 devices: version 0.23.1</p>
-				</label>
-
-				<label><input type="radio" name="device" value="/manifests/esp32s3/MicroPythonOS_esp32s3_0.22.x.json" onchange="updateManifest()">
-				    <p>Unified build for all supported ESP32-S3 devices: version 0.22.0</p>
-				</label>
-				 <label><input type="radio" name="device" value="/manifests/esp32/MicroPythonOS_esp32_0.22.x.json" onchange="updateManifest()">
-				    <p>Unified build for all supported ESP32 devices: version 0.22.0</p>
-				</label>
-				 <label><input type="radio" name="device" value="/manifests/esp32p4/MicroPythonOS_esp32p4_0.22.x.json" onchange="updateManifest()">
-				    <p>Unified build for all supported ESP32-P4 devices: version 0.22.0</p>
-				</label>
-
-				<label><input type="radio" name="device" value="/manifests/esp32s3/MicroPythonOS_esp32s3_0.21.x.json" onchange="updateManifest()">
-				    <p>Unified build for all supported ESP32-S3 devices: version 0.21.2</p>
-				</label>
-				 <label><input type="radio" name="device" value="/manifests/esp32/MicroPythonOS_esp32_0.21.x.json" onchange="updateManifest()">
-				    <p>Unified build for all supported ESP32 devices: version 0.21.2</p>
-				</label>
-				 <label><input type="radio" name="device" value="/manifests/esp32p4/MicroPythonOS_esp32p4_0.21.x.json" onchange="updateManifest()">
-				    <p>Unified build for all supported ESP32-P4 devices: version 0.21.2</p>
-				</label>
-
-				<label><input type="radio" name="device" value="/manifests/esp32s3/MicroPythonOS_esp32s3_0.20.x.json" onchange="updateManifest()">
-				    <p>Unified build for all supported ESP32-S3 devices: version 0.20.0</p>
-				</label>
-				 <label><input type="radio" name="device" value="/manifests/esp32/MicroPythonOS_esp32_0.20.x.json" onchange="updateManifest()">
-				    <p>Unified build for all supported ESP32 devices: version 0.20.0</p>
-				</label>
-				 <label><input type="radio" name="device" value="/manifests/esp32p4/MicroPythonOS_esp32p4_0.20.x.json" onchange="updateManifest()">
-				    <p>Unified build for all supported ESP32-P4 devices: version 0.20.0</p>
-				</label>
-
-				<label><input type="radio" name="device" value="/manifests/esp32s3/MicroPythonOS_esp32s3_0.19.x.json" onchange="updateManifest()">
-				    <p>Unified build for all supported ESP32-S3 devices: version 0.19.0</p>
-				</label>
-				 <label><input type="radio" name="device" value="/manifests/esp32/MicroPythonOS_esp32_0.19.x.json" onchange="updateManifest()">
-				    <p>Unified build for all supported ESP32 devices: version 0.19.0</p>
-				</label>
-
-				<label><input type="radio" name="device" value="/manifests/esp32s3/MicroPythonOS_esp32s3_0.18.x.json" onchange="updateManifest()">
-				    <p>Unified build for all supported ESP32-S3 devices: version 0.18.1</p>
-				</label>
-				 <label><input type="radio" name="device" value="/manifests/esp32/MicroPythonOS_esp32_0.18.x.json" onchange="updateManifest()">
-				    <p>Unified build for all supported ESP32 devices: version 0.18.1</p>
-				</label>
-
-				<label><input type="radio" name="device" value="/manifests/esp32s3/MicroPythonOS_esp32s3_0.17.x.json" onchange="updateManifest()">
-				    <p>Unified build for all supported ESP32-S3 devices: version 0.17.3</p>
-				</label>
-				 <label><input type="radio" name="device" value="/manifests/esp32/MicroPythonOS_esp32_0.17.x.json" onchange="updateManifest()">
-				    <p>Unified build for all supported ESP32 devices: version 0.17.3</p>
-				</label>
-
-				<label><input type="radio" name="device" value="/manifests/esp32s3/MicroPythonOS_esp32s3_0.16.x.json" onchange="updateManifest()">
-				    <p>Unified build for all supported ESP32-S3 devices: version 0.16.1</p>
-				</label>
-				 <label><input type="radio" name="device" value="/manifests/esp32/MicroPythonOS_esp32_0.16.x.json" onchange="updateManifest()">
-				    <p>Unified build for all supported ESP32 devices: version 0.16.1</p>
-				</label>
-
-				<label><input type="radio" name="device" value="/manifests/esp32s3/MicroPythonOS_esp32s3_0.15.x.json" onchange="updateManifest()">
-				    <p>Unified build for all supported ESP32-S3 devices: version 0.15.1</p>
-				</label>
-				 <label><input type="radio" name="device" value="/manifests/esp32/MicroPythonOS_esp32_0.15.x.json" onchange="updateManifest()">
-				    <p>Unified build for all supported ESP32 devices: version 0.15.1</p>
-				</label>
-
-				<label><input type="radio" name="device" value="/manifests/esp32s3/MicroPythonOS_esp32s3_0.14.x.json" onchange="updateManifest()">
-				    <p>Unified build for all supported ESP32-S3 devices: version 0.14.2</p>
-				</label>
-				 <label><input type="radio" name="device" value="/manifests/esp32/MicroPythonOS_esp32_0.14.x.json" onchange="updateManifest()">
-				    <p>Unified build for all supported ESP32 devices: version 0.14.2</p>
-				</label>
-
-				<label><input type="radio" name="device" value="/manifests/esp32s3/MicroPythonOS_esp32s3_0.13.x.json" onchange="updateManifest()">
-				    <p>Unified build for all supported ESP32-S3 devices: version 0.13.0</p>
-				</label>
-				 <label><input type="radio" name="device" value="/manifests/esp32/MicroPythonOS_esp32_0.13.x.json" onchange="updateManifest()">
-				    <p>Unified build for all supported ESP32 devices: version 0.13.0</p>
-				</label>
-
-				<label><input type="radio" name="device" value="/manifests/esp32s3/MicroPythonOS_esp32s3_0.12.x.json" onchange="updateManifest()">
-				    <p>Unified build for all supported ESP32-S3 devices: version 0.12.2</p>
-				</label>
-				 <label><input type="radio" name="device" value="/manifests/esp32/MicroPythonOS_esp32_0.12.x.json" onchange="updateManifest()">
-				    <p>Unified build for all supported ESP32 devices: version 0.12.2</p>
-				</label>
-
-				<label><input type="radio" name="device" value="/manifests/esp32s3/MicroPythonOS_esp32s3_0.11.x.json" onchange="updateManifest()">
-				    <p>Unified build for all supported ESP32-S3 devices: version 0.11.2</p>
-				</label>
-				 <label><input type="radio" name="device" value="/manifests/esp32/MicroPythonOS_esp32_0.11.x.json" onchange="updateManifest()">
-				    <p>Unified build for all supported ESP32 devices: version 0.11.2</p>
-				</label>
-
-				<label><input type="radio" name="device" value="/manifests/esp32s3/MicroPythonOS_esp32s3_0.10.x.json" onchange="updateManifest()">
-				    <p>Unified build for all supported ESP32-S3 devices: version 0.10.0</p>
-				</label>
-				 <label><input type="radio" name="device" value="/manifests/esp32/MicroPythonOS_esp32_0.10.x.json" onchange="updateManifest()">
-				    <p>Unified build for all supported ESP32 devices: version 0.10.0</p>
-				</label>
-    				<br />
+                <!-- Step 3 -->
+                <section class="step-card" id="step-flash">
+                    <div class="step-heading">
+                        <span class="step-num">3</span>
+                        <div>
+                            <h2>Connect &amp; flash</h2>
+                            <p>Flash directly from your browser using WebSerial.</p>
                         </div>
                     </div>
                     <div class="data-warning">
-                        <h3>&#9888;&#65039; Already running MicroPythonOS? This can erase your data.</h3>
+                        <h3>&#9888;&#65039; Already running MicroPythonOS? This will erase your data.</h3>
                         <p>This installer performs a <strong>clean install</strong>, not an update:</p>
                         <ul>
-                            <li>If you select <strong>"Erase device"</strong> during installation, your storage
-                                partition — installed apps, WiFi credentials, wallet-display configs, Nostr
-                                keys/npub and all other user data — <strong>will certainly be erased</strong>.</li>
+                            <li>Your storage partition &mdash; installed apps, WiFi credentials,
+                                wallet-display configs, Nostr keys/npub and all other user data &mdash;
+                                <strong>will be erased</strong>.</li>
                             <li>Even without erasing, the new version <strong>might use a different partition
-                                layout</strong> than the one on your device (this can happen from time to time as
-                                MicroPythonOS evolves). In that case your storage partition is reformatted on
-                                first boot, without any prompt.</li>
+                                layout</strong> than the one on your device. In that case your storage partition is
+                                reformatted on first boot, without any prompt.</li>
                             <li>The supported way to update an installed device is the built-in
                                 <strong>OSUpdate</strong> app (over-the-air update), which preserves all your
-                                data — see <a href="https://docs.micropythonos.com/getting-started/updating/">Updating</a>.</li>
+                                data &mdash; see <a
+                                    href="https://docs.micropythonos.com/getting-started/updating/">Updating</a>.</li>
                             <li>Just like for any electronics device: <strong>back up important files before
                                 re-installing the software</strong>.</li>
                         </ul>
                     </div>
-                    <!-- careful: if the user doesn't select anything and just leaves the default radio button selected, this will not be updated: -->
-                    <esp-web-install-button id="installButton"
-                        manifest="/manifests/esp32s3/MicroPythonOS_esp32s3_0.25.x.json"
-                        title="Your browser does not support WebSerial. Please use Chrome or Edge.">
-                        <button slot="activate" class="cta-button">Connect and install</button>
-                        <p slot="unsupported" class="unsupported-msg">
-                            Your browser does not support installing things on ESP devices. Use Google Chrome or
-                            Microsoft
-                            Edge.
-                        </p>
-                    </esp-web-install-button>
-                </div>
-            </section>
-            <section class="instructions-section">
-                <div class="container">
-                    <div class="instructions">
-                        <h2>How to Use</h2>
+                    <div class="flash-actions">
+                        <esp-web-install-button id="installButton"
+                            manifest="/manifests/esp32s3/MicroPythonOS_esp32s3_0.25.x.json"
+                            title="Your browser does not support WebSerial. Please use Chrome or Edge.">
+                            <button slot="activate" class="cta-button" id="installCta">Select a device first</button>
+                            <p slot="unsupported" class="unsupported-msg">
+                                Your browser does not support installing things on ESP devices. Use Google Chrome,
+                                Microsoft Edge, or another Chromium-based browser.
+                            </p>
+                        </esp-web-install-button>
+                        <p class="flash-hint" id="flashHint">Pick your device above to enable flashing.</p>
+                    </div>
+                </section>
+            </div>
+
+            <section class="help-section">
+                <h2>How to use</h2>
+                <div class="help-grid">
+                    <div class="help-card">
+                        <h3>Put your device in bootloader mode</h3>
+                        <p id="bootModeText">Hold BOOT (IO0) and press RESET (or hold BOOT while plugging in the USB
+                            cable).</p>
+                        <p class="small">Already running MicroPythonOS? Open <strong>Settings &rarr; Restart to
+                            Bootloader</strong>.</p>
+                        <p class="small">Your device should show up as <code>303a:1001</code> (Espressif USB
+                            JTAG/serial debug unit) instead of a MicroPython REPL such as <code>303a:4001</code>.</p>
+                    </div>
+                    <div class="help-card">
+                        <h3>Flash from your browser</h3>
                         <ol>
-                            <li>Connect the device to your computer via USB.</li>
-                            <li style="color: red;">Put it in bootloader mode (USB device ID 303a:1001):
-                                <ul>
-                                    <li>if it already has MicroPythonOS installed, go to Settings - Restart to
-                                        Bootloader
-                                    </li>
-                                    <li>to force bootloader mode, keep the IO0 (BOOT) button pressed while plugging in
-                                        the
-                                        USB cable</li>
-                                    <li>or keep the IO0 (BOOT) button pressed while briefly pressing the reset button
-                                    </li>
-                                </ul>
-                                It should show up as "303a:1001 Espressif USB JTAG/serial debug unit Systems Espressif
-                                Device" instead of a regular MicroPython REPL serial device like "303a:4001 Espressif
-                                Systems Espressif Device".
-                            </li>
-                            <li>After connecting it to your computer via USB, start up a webbrowser with WebSerial
-                                support
-                                like Chrome, Brave or Edge. If the browser was already running, you probably need to
-                                restart
-                                it.</li>
-                            <li>If you don't know which version your board needs, click "Check my board" above.</li>
-                            <li>Click the "Install" button above.</li>
+                            <li>Use Chrome, Brave or Edge with WebSerial support. If the browser was already running,
+                                restart it.</li>
+                            <li>Click <strong>Connect and install</strong> above.</li>
                             <li>Select your device from the browser's serial port prompt.</li>
-                            <li>Follow the pop-up instructions to start the installation.</li>
-                            <li>After it's done, you may need to press the "RST" button on your device to restart
-                                normally.
-                            </li>
+                            <li>Follow the pop-up instructions to erase and install.</li>
+                            <li>When it finishes, press the <strong>RST</strong> button if the board does not restart
+                                by itself.</li>
                         </ol>
+                        <p class="small">No hardware yet? <a href="https://web.micropythonos.com/" target="_blank"
+                                rel="noopener">Try MicroPythonOS in your browser</a> or see the <a
+                                href="https://docs.micropythonos.com/getting-started/supported-hardware/"
+                                target="_blank" rel="noopener">supported hardware docs</a>.</p>
                     </div>
                 </div>
             </section>
         </div>
     </main>
+
+    <dialog class="device-modal" id="deviceModal" aria-labelledby="modalTitle">
+        <div class="modal-head">
+            <div>
+                <h2 id="modalTitle">Choose your device</h2>
+                <p>Select the board you are flashing. The matching build is chosen automatically.</p>
+            </div>
+            <button type="button" class="modal-close" id="modalClose" aria-label="Close">&times;</button>
+        </div>
+        <div class="modal-toolbar">
+            <input type="search" id="deviceSearch" placeholder="Search devices (e.g. Waveshare, Fri3d, ESP32-P4)&hellip;"
+                autocomplete="off" aria-label="Search devices">
+            <div class="mcu-filters" id="mcuFilters" role="group" aria-label="Filter by chip">
+                <button type="button" class="filter-chip active" data-filter="all">All</button>
+                <button type="button" class="filter-chip" data-filter="ESP32">ESP32</button>
+                <button type="button" class="filter-chip" data-filter="ESP32-S3">ESP32-S3</button>
+                <button type="button" class="filter-chip" data-filter="ESP32-P4">ESP32-P4</button>
+            </div>
+        </div>
+        <div class="device-grid" id="deviceGrid"></div>
+        <p class="no-results" id="noResults" hidden>No matching devices. Try a different search.</p>
+        <div class="modal-foot">
+            <button type="button" class="generic-option" id="genericOption">
+                <span>Can't find your board?</span>
+                <strong>Use a generic ESP32 build</strong>
+            </button>
+        </div>
+    </dialog>
+
     <footer>
         <div class="container">
-            <p>© 2025 MicroPythonOS. All rights reserved.</p>
-            <p><a href="https://micropythonos.com" target="_blank">Learn more about MicroPythonOS</a></p>
+            <p>&copy; <span id="copyright-year">2026</span> MicroPythonOS. All rights reserved.</p>
+            <p><a href="https://micropythonos.com" target="_blank" rel="noopener">Learn more about MicroPythonOS</a></p>
         </div>
     </footer>
+
     <script>
-        function updateManifest() {
-            const selectedDevice = document.querySelector('input[name="device"]:checked').value;
-            const installButton = document.querySelector('#installButton');
-            installButton.setAttribute('manifest', selectedDevice);
-        }
+        (function () {
+            "use strict";
 
-        // The start of the manifest path of the build for a chip, or undefined if there is no build for it.
-        // The description is what esptool-js calls the chip, such as "ESP32-P4 (revision v1.3)".
-        function manifestPathFor(chip, description) {
-            const [, major] = description.match(/revision v(\d+)\./) ?? [];
-            return {
-                'ESP32': '/manifests/esp32/',
-                'ESP32-S3': '/manifests/esp32s3/',
-                'ESP32-P4': { 0: '/manifests/esp32p4/', 1: '/manifests/esp32p4/', 3: '/manifests/esp32p4-rev3/' }[major],
-            }[chip];
-        }
+            const WEBSITE_BASE = "https://micropythonos.com/";
+            const DEFAULT_BOOT_HINT = "Hold BOOT (IO0) and press RESET (or hold BOOT while plugging in the USB cable).";
 
-        function showBoard(chip, description) {
-            const [revision = ''] = description.match(/revision v[\d.]+/) ?? [];
-            const name = chip + (revision && `, chip ${revision}`);
-            const path = manifestPathFor(chip, description);
-            // The current release comes before the old ones, so the first match is the newest build
-            const device = path && document.querySelector(`input[name="device"][value^="${path}"]`);
-            if (!device) {
-                return `Your board has an ${name}. There is no MicroPythonOS build for it here, so please don't install one of these.`;
+            const TARGET_LABELS = {
+                "esp32": "ESP32",
+                "esp32s3": "ESP32-S3",
+                "esp32p4": "ESP32-P4 (chip revision v0.x / v1.x)",
+                "esp32p4-rev3": "ESP32-P4 (chip revision v3.x)"
+            };
+
+            const GENERIC_DEVICE = {
+                id: "__generic__",
+                name: "Generic ESP32 board",
+                image: "",
+                mcu: "ESP32",
+                target: "esp32s3",
+                status: "Choose the exact chip target below",
+                generic: true
+            };
+
+            const state = {
+                devices: Array.isArray(window.MPOS_DEVICES) ? window.MPOS_DEVICES : [],
+                releases: null,
+                selectedDevice: null,
+                selectedTarget: null,
+                selectedVersion: null,
+                filterMcu: "all",
+                search: "",
+                serialSupported: true
+            };
+
+            const element = (id) => document.getElementById(id);
+
+            function escapeHtml(value) {
+                return String(value == null ? "" : value)
+                    .replace(/&/g, "&amp;")
+                    .replace(/</g, "&lt;")
+                    .replace(/>/g, "&gt;")
+                    .replace(/"/g, "&quot;")
+                    .replace(/'/g, "&#39;");
             }
-            device.checked = true;
-            updateManifest();
-            return `Your board has an ${name}. The build for it is now selected below. ` +
-                'The board waits in bootloader mode, ready to install. To use it without installing, press its reset button.';
-        }
 
-        // Reads the chip with the library that the install button also uses. It never writes to the board.
-        async function checkBoard() {
-            const button = document.querySelector('#boardCheck button');
-            const status = document.querySelector('#boardCheck [role="status"]');
-            let port;
-            try {
-                port = await navigator.serial.requestPort();
-            } catch (error) {
-                // Closing the list without choosing a board isn't an error
-                if (error.name !== 'NotFoundError') status.textContent = `Error: ${error.message}`;
-                return;
+            function deviceImageUrl(image) {
+                return WEBSITE_BASE + "supported_devices/" + image;
             }
 
-            button.disabled = true;
-            status.textContent = 'Checking your board. This can take about 10 seconds…';
-            let transport;
-            try {
-                const { ESPLoader, Transport } = await import('https://unpkg.com/esptool-js@0.7.1/bundle.js');
-                transport = new Transport(port);
-                const terminal = { clean() { }, write() { }, writeLine() { } };
-                const loader = new ESPLoader({ transport, baudrate: 115200, terminal });
-                await loader.connect();
-                status.textContent = showBoard(loader.chip.CHIP_NAME, await loader.chip.getChipDescription(loader));
-            } catch (error) {
-                console.error(error);
-                status.textContent = transport
-                    ? "Couldn't read your board's chip. Close any other page or program that's using the board, and put it in " +
-                        'bootloader mode, as described below under How to Use. Then check again.'
-                    : "Couldn't load the board check. Check your internet connection and try again.";
+            function targetLabel(target) {
+                return TARGET_LABELS[target] || target;
             }
-            // No reset here: a board that was put in bootloader mode by hand would leave it before the installation
-            if (port.readable) await transport.disconnect().catch(console.error);
-            button.disabled = false;
-        }
 
-        function toggleOldReleases() {
-            const section = document.getElementById('oldReleasesSection');
-            const button = event.target;
-
-            if (section.classList.contains('expanded')) {
-                section.classList.remove('expanded');
-                button.textContent = 'Show old releases ▼';
-            } else {
-                section.classList.add('expanded');
-                button.textContent = 'Hide old releases ▲';
+            function targetListForDevice(device) {
+                if (!device) {
+                    return [];
+                }
+                if (device.variants && device.variants.length) {
+                    return device.variants;
+                }
+                return [{ target: device.target, label: targetLabel(device.target) }];
             }
-        }
 
-        // WebSerial API Support Check
-        window.addEventListener('load', () => {
-            const installButton = document.querySelector('#installButton');
-            if (!navigator.serial) {
-                installButton.setAttribute('title', 'Your browser does not support WebSerial. Please use Chrome or Edge.');
-                installButton.classList.add('install-button-disabled');
-                installButton.querySelector('.cta-button').style.pointerEvents = 'none'; // Disable clicks on the inner button
+            function variantLabel(device, target) {
+                if (!device || !device.variants) {
+                    return "";
+                }
+                const match = device.variants.find((variant) => variant.target === target);
+                if (!match) {
+                    return "";
+                }
+                return match.label;
             }
-            // Chrome on Android only lists Bluetooth devices here, so the check can't reach a board
-            document.querySelector('#boardCheck').hidden = !navigator.serial || /Android/.test(navigator.userAgent);
-        });
+
+            function manifestUrl(target, minor) {
+                return "/manifests/" + target + "/MicroPythonOS_" + target + "_" + minor + ".x.json";
+            }
+
+            function defaultManifest() {
+                if (state.releases && state.releases.releases.length) {
+                    const latest = state.releases.releases[0];
+                    const target = latest.targets.includes("esp32s3") ? "esp32s3" : latest.targets[0];
+                    return manifestUrl(target, latest.minor);
+                }
+                return "/manifests/esp32s3/MicroPythonOS_esp32s3_0.25.x.json";
+            }
+
+            /* ---------------- Device grid in modal ---------------- */
+
+            function resetModalFilters() {
+                state.search = "";
+                state.filterMcu = "all";
+                element("deviceSearch").value = "";
+                document.querySelectorAll("#mcuFilters .filter-chip").forEach((chip) => {
+                    chip.classList.toggle("active", chip.dataset.filter === "all");
+                });
+            }
+
+            function renderDeviceGrid() {
+                const grid = element("deviceGrid");
+                const query = state.search.trim().toLowerCase();
+                const terms = query ? query.split(/\s+/) : [];
+                const filtered = state.devices.filter((device) => {
+                    if (state.filterMcu !== "all" && device.mcu !== state.filterMcu) {
+                        return false;
+                    }
+                    if (!terms.length) {
+                        return true;
+                    }
+                    const haystack = [device.name, device.id, device.mcu, device.status || ""]
+                        .join(" ")
+                        .toLowerCase();
+                    return terms.every((term) => haystack.includes(term));
+                });
+
+                grid.innerHTML = "";
+                filtered.forEach((device) => {
+                    const card = document.createElement("button");
+                    card.type = "button";
+                    card.className = "device-card";
+                    card.dataset.id = device.id;
+                    if (state.selectedDevice && state.selectedDevice.id === device.id) {
+                        card.classList.add("selected");
+                    }
+                    card.innerHTML =
+                        '<img src="' + escapeHtml(deviceImageUrl(device.image)) + '" alt="" loading="lazy">' +
+                        '<span class="mcu-badge">' + escapeHtml(device.mcu) + "</span>" +
+                        "<h3>" + escapeHtml(device.name) + "</h3>" +
+                        "<p>" + escapeHtml(device.status || "") + "</p>";
+                    grid.appendChild(card);
+                });
+                const noResults = element("noResults");
+                if (!state.devices.length) {
+                    noResults.textContent =
+                        "Could not load the device catalog. Check your connection and reload, or use a generic ESP32 build below.";
+                    noResults.hidden = false;
+                } else {
+                    noResults.textContent = "No matching devices. Try a different search.";
+                    noResults.hidden = filtered.length > 0;
+                }
+            }
+
+            /* ---------------- Selection + UI updates ---------------- */
+
+            function renderRevisionOptions(device) {
+                const box = element("revisionOptions");
+                box.innerHTML = "";
+                if (!device || !device.variants || device.variants.length < 2) {
+                    return;
+                }
+                device.variants.forEach((variant) => {
+                    const label = document.createElement("label");
+                    label.className = "revision-option";
+                    const input = document.createElement("input");
+                    input.type = "radio";
+                    input.name = "p4rev";
+                    input.value = variant.target;
+                    input.checked = variant.target === state.selectedTarget;
+                    label.appendChild(input);
+                    label.appendChild(document.createTextNode(variant.label));
+                    box.appendChild(label);
+                });
+            }
+
+            function selectDevice(device, preferredTarget) {
+                state.selectedDevice = device;
+                if (device.generic) {
+                    state.selectedTarget = preferredTarget && TARGET_LABELS[preferredTarget] ? preferredTarget : device.target;
+                    element("genericTarget").value = state.selectedTarget;
+                } else {
+                    const variants = targetListForDevice(device);
+                    const match = variants.find((variant) => variant.target === preferredTarget);
+                    state.selectedTarget = (match || variants[0]).target;
+                    renderRevisionOptions(device);
+                }
+                populateReleaseSelect();
+                updateUI();
+            }
+
+            function selectGeneric(preferredTarget) {
+                const device = Object.assign({}, GENERIC_DEVICE);
+                selectDevice(device, preferredTarget);
+                if (state.selectedTarget) {
+                    const mcuForTarget = {
+                        esp32: "ESP32",
+                        esp32s3: "ESP32-S3",
+                        esp32p4: "ESP32-P4",
+                        "esp32p4-rev3": "ESP32-P4"
+                    };
+                    state.selectedDevice.mcu = mcuForTarget[state.selectedTarget] || "ESP32";
+                    updateUI();
+                }
+            }
+
+            function populateReleaseSelect() {
+                const select = element("releaseSelect");
+                if (!state.releases || !state.releases.releases) {
+                    return;
+                }
+                const target = state.selectedTarget;
+                const allReleases = state.releases.releases;
+                const filtered = target
+                    ? allReleases.filter((release) => release.targets.includes(target))
+                    : allReleases.slice();
+
+                select.innerHTML = "";
+                if (!filtered.length) {
+                    select.disabled = true;
+                    state.selectedVersion = null;
+                    return;
+                }
+
+                const latest = filtered.find((release) => release.version === state.releases.latest) || filtered[0];
+                const older = filtered.filter((release) => release.version !== latest.version);
+
+                const latestOption = document.createElement("option");
+                latestOption.value = latest.version;
+                latestOption.textContent = latest.version + " (Latest)";
+                select.appendChild(latestOption);
+
+                if (older.length) {
+                    const group = document.createElement("optgroup");
+                    group.label = "Older releases (archival / troubleshooting)";
+                    older.forEach((release) => {
+                        const option = document.createElement("option");
+                        option.value = release.version;
+                        option.textContent = release.version;
+                        group.appendChild(option);
+                    });
+                    select.appendChild(group);
+                }
+
+                const wanted = state.selectedVersion ? state.selectedVersion.version : null;
+                const keep = wanted && filtered.some((release) => release.version === wanted);
+                select.value = keep ? wanted : latest.version;
+                state.selectedVersion = filtered.find((release) => release.version === select.value);
+                select.disabled = false;
+            }
+
+            function updateUI() {
+                const device = state.selectedDevice;
+                const release = state.selectedVersion;
+
+                const picker = element("devicePicker");
+                const pickerEmpty = element("pickerEmpty");
+                const pickerSelected = element("pickerSelected");
+                const thumb = element("selectedDeviceImage");
+                const name = element("selectedDeviceName");
+                const mcu = element("selectedDeviceMcu");
+
+                picker.classList.toggle("has-selection", Boolean(device));
+
+                if (!device) {
+                    pickerEmpty.hidden = false;
+                    pickerSelected.hidden = true;
+                    element("revisionBox").hidden = true;
+                    element("genericBox").hidden = true;
+                } else {
+                    pickerEmpty.hidden = true;
+                    pickerSelected.hidden = false;
+                    name.textContent = device.name;
+                    mcu.textContent = device.mcu;
+                    if (device.generic || !device.image) {
+                        thumb.hidden = true;
+                        thumb.removeAttribute("src");
+                    } else {
+                        thumb.hidden = false;
+                        thumb.src = deviceImageUrl(device.image);
+                        thumb.alt = device.name + " picture";
+                    }
+                    const hasVariants = !device.generic && device.variants && device.variants.length > 1;
+                    element("revisionBox").hidden = !hasVariants;
+                    element("genericBox").hidden = !device.generic;
+                    if (device.generic) {
+                        element("genericTarget").value = state.selectedTarget;
+                    }
+                }
+
+                const summary = element("firmwareSummary");
+                if (!state.releases) {
+                    summary.textContent = "Loading firmware versions\u2026";
+                } else if (!device) {
+                    summary.textContent = "Latest release: " + state.releases.latest +
+                        ". Choose a device to see compatible versions.";
+                } else if (release) {
+                    const target = state.selectedTarget;
+                    const variant = variantLabel(device, target);
+                    let label = device.name;
+                    if (device.generic) {
+                        label = targetLabel(target);
+                    } else if (variant) {
+                        label += " \u2014 " + variant;
+                    } else {
+                        label += " (" + targetLabel(target) + ")";
+                    }
+                    summary.textContent = "MicroPythonOS " + release.version + " for " + label + ".";
+                } else {
+                    summary.textContent = "No firmware release is available for this target yet.";
+                }
+
+                const bootText = element("bootModeText");
+                bootText.textContent = device && device.bootHint ? device.bootHint : DEFAULT_BOOT_HINT;
+
+                const installButton = element("installButton");
+                const cta = element("installCta");
+                const hint = element("flashHint");
+
+                if (!state.serialSupported) {
+                    installButton.classList.add("install-button-disabled");
+                    cta.disabled = true;
+                    cta.style.pointerEvents = "none";
+                    hint.textContent = "Your browser does not support WebSerial. Use Chrome, Edge or Brave.";
+                    return;
+                }
+
+                if (!device) {
+                    installButton.classList.add("install-button-disabled");
+                    cta.disabled = true;
+                    cta.style.pointerEvents = "none";
+                    cta.textContent = "Select a device first";
+                    hint.textContent = "Pick your device above to enable flashing.";
+                    installButton.setAttribute("manifest", defaultManifest());
+                    return;
+                }
+
+                if (!release) {
+                    installButton.classList.add("install-button-disabled");
+                    cta.disabled = true;
+                    cta.style.pointerEvents = "none";
+                    cta.textContent = "No release available";
+                    hint.textContent = "No firmware release matches this target.";
+                    return;
+                }
+
+                installButton.classList.remove("install-button-disabled");
+                cta.disabled = false;
+                cta.style.pointerEvents = "";
+                cta.textContent = "Connect and install";
+                const manifest = manifestUrl(state.selectedTarget, release.minor);
+                if (installButton.getAttribute("manifest") !== manifest) {
+                    installButton.setAttribute("manifest", manifest);
+                }
+                const targetText = targetLabel(state.selectedTarget);
+                const variant = variantLabel(device, state.selectedTarget);
+                hint.textContent = "Ready to flash MicroPythonOS " + release.version + " for " +
+                    (device.generic ? targetText : device.name + (variant ? " (" + variant + ")" : ""));
+            }
+
+            function applyDeepLink() {
+                const params = new URLSearchParams(window.location.search);
+                const deviceId = params.get("device");
+                const target = params.get("target");
+                if (!deviceId) {
+                    return;
+                }
+                if (deviceId === "generic" || deviceId === "__generic__") {
+                    selectGeneric(target);
+                    return;
+                }
+                const device = state.devices.find((entry) => entry.id === deviceId);
+                if (device) {
+                    selectDevice(device, target);
+                }
+            }
+
+            /* ---------------- Board check ---------------- */
+
+            // The build for a chip, or undefined if there is none.
+            // The description is what esptool-js calls the chip, such as "ESP32-P4 (revision v1.3)".
+            function targetForChip(chip, description) {
+                if (chip === "ESP32-P4") {
+                    if (/revision v[01]\./.test(description)) {
+                        return "esp32p4";
+                    }
+                    return /revision v3\./.test(description) ? "esp32p4-rev3" : undefined;
+                }
+                return { "ESP32": "esp32", "ESP32-S3": "esp32s3" }[chip];
+            }
+
+            function showBoard(chip, description) {
+                const revision = description.match(/revision v[\d.]+/);
+                const board = "Your board has an " + chip + (revision ? ", chip " + revision[0] : "");
+                const target = targetForChip(chip, description);
+                const device = state.selectedDevice;
+
+                if (!target) {
+                    state.selectedDevice = null;
+                    state.selectedTarget = null;
+                    populateReleaseSelect();
+                    updateUI();
+                    return board + ". There is no MicroPythonOS build for it here, so please don't install any of these.";
+                }
+
+                let result = board;
+                if (device && !device.generic) {
+                    if (targetListForDevice(device).some((variant) => variant.target === target)) {
+                        selectDevice(device, target);
+                    } else {
+                        selectGeneric(target);
+                        result += ", so it can't be the " + device.name;
+                    }
+                } else {
+                    selectGeneric(target);
+                }
+                return result + ". The build for that chip has been selected. The board now waits in bootloader mode, " +
+                    "ready to install. To use it without installing, press its reset button.";
+            }
+
+            // Reads the chip with the library that the install button also uses. It never writes to the board.
+            async function checkBoard() {
+                const button = element("checkButton");
+                const status = element("checkStatus");
+                let port;
+                try {
+                    port = await navigator.serial.requestPort();
+                } catch (error) {
+                    // Closing the list without choosing a board isn't an error
+                    if (error.name !== "NotFoundError") {
+                        status.textContent = "Error: " + error.message;
+                    }
+                    return;
+                }
+
+                button.disabled = true;
+                status.textContent = "Checking your board. This can take about 10 seconds\u2026";
+                let transport;
+                try {
+                    const { ESPLoader, Transport } = await import("https://unpkg.com/esptool-js@0.7.1/bundle.js");
+                    transport = new Transport(port);
+                    const terminal = { clean() { }, write() { }, writeLine() { } };
+                    const loader = new ESPLoader({ transport, baudrate: 115200, terminal });
+                    await loader.connect();
+                    status.textContent = showBoard(loader.chip.CHIP_NAME, await loader.chip.getChipDescription(loader));
+                } catch (error) {
+                    console.error(error);
+                    status.textContent = transport
+                        ? "Couldn't read your board's chip. Close any other page or program that's using the board, and put " +
+                            "it in bootloader mode, as described below under How to use. Then check again."
+                        : "Couldn't load the board check. Check your internet connection and try again.";
+                }
+                // No reset here: a board that was put in bootloader mode by hand would leave it before the installation
+                if (port.readable) {
+                    await transport.disconnect().catch(console.error);
+                }
+                button.disabled = false;
+            }
+
+            /* ---------------- Modal interactions ---------------- */
+
+            function openModal() {
+                const modal = element("deviceModal");
+                resetModalFilters();
+                renderDeviceGrid();
+                if (typeof modal.showModal === "function") {
+                    modal.showModal();
+                } else {
+                    modal.setAttribute("open", "");
+                }
+                const search = element("deviceSearch");
+                if (search) {
+                    window.setTimeout(() => search.focus(), 30);
+                }
+            }
+
+            function closeModal() {
+                const modal = element("deviceModal");
+                if (typeof modal.close === "function") {
+                    modal.close();
+                } else {
+                    modal.removeAttribute("open");
+                }
+            }
+
+            function bindEvents() {
+                element("devicePicker").addEventListener("click", openModal);
+                element("checkButton").addEventListener("click", checkBoard);
+                element("modalClose").addEventListener("click", closeModal);
+
+                const modal = element("deviceModal");
+                modal.addEventListener("click", (event) => {
+                    if (event.target === modal) {
+                        closeModal();
+                    }
+                });
+
+                element("deviceSearch").addEventListener("input", (event) => {
+                    state.search = event.target.value;
+                    renderDeviceGrid();
+                });
+
+                element("mcuFilters").addEventListener("click", (event) => {
+                    const chip = event.target.closest(".filter-chip");
+                    if (!chip) {
+                        return;
+                    }
+                    state.filterMcu = chip.dataset.filter;
+                    document.querySelectorAll("#mcuFilters .filter-chip").forEach((button) => {
+                        button.classList.toggle("active", button === chip);
+                    });
+                    renderDeviceGrid();
+                });
+
+                element("deviceGrid").addEventListener("click", (event) => {
+                    const card = event.target.closest(".device-card");
+                    if (!card) {
+                        return;
+                    }
+                    const device = state.devices.find((entry) => entry.id === card.dataset.id);
+                    if (device) {
+                        selectDevice(device);
+                        closeModal();
+                    }
+                });
+
+                element("genericOption").addEventListener("click", () => {
+                    selectGeneric();
+                    closeModal();
+                });
+
+                element("revisionOptions").addEventListener("change", (event) => {
+                    if (event.target && event.target.name === "p4rev") {
+                        state.selectedTarget = event.target.value;
+                        populateReleaseSelect();
+                        updateUI();
+                    }
+                });
+
+                element("genericTarget").addEventListener("change", (event) => {
+                    state.selectedTarget = event.target.value;
+                    if (state.selectedDevice && state.selectedDevice.generic) {
+                        const mcuForTarget = {
+                            esp32: "ESP32",
+                            esp32s3: "ESP32-S3",
+                            esp32p4: "ESP32-P4",
+                            "esp32p4-rev3": "ESP32-P4"
+                        };
+                        state.selectedDevice.mcu = mcuForTarget[state.selectedTarget] || "ESP32";
+                    }
+                    populateReleaseSelect();
+                    updateUI();
+                });
+
+                element("releaseSelect").addEventListener("change", (event) => {
+                    if (!state.releases) {
+                        return;
+                    }
+                    state.selectedVersion = state.releases.releases.find(
+                        (release) => release.version === event.target.value
+                    ) || null;
+                    updateUI();
+                });
+            }
+
+            async function loadReleases() {
+                try {
+                    const response = await fetch("releases.json", { cache: "no-store" });
+                    if (!response.ok) {
+                        throw new Error("HTTP " + response.status);
+                    }
+                    state.releases = await response.json();
+                    element("releaseSelect").disabled = false;
+                    populateReleaseSelect();
+                    applyDeepLink();
+                    updateUI();
+                } catch (error) {
+                    element("releaseSelect").innerHTML = "<option>Unavailable</option>";
+                    element("releaseSelect").disabled = true;
+                    element("firmwareSummary").textContent =
+                        "Could not load releases.json. Check your connection and reload the page.";
+                }
+            }
+
+            document.addEventListener("DOMContentLoaded", () => {
+                const year = element("copyright-year");
+                if (year) {
+                    year.textContent = new Date().getFullYear();
+                }
+
+                if (!navigator.serial) {
+                    state.serialSupported = false;
+                    element("installButton").classList.add("install-button-disabled");
+                    element("installButton").setAttribute(
+                        "title",
+                        "Your browser does not support WebSerial. Please use Chrome or Edge."
+                    );
+                }
+
+                // Chrome on Android only lists Bluetooth devices here, so the check can't reach a board
+                element("boardCheck").hidden = !navigator.serial || /Android/.test(navigator.userAgent);
+
+                bindEvents();
+                renderDeviceGrid();
+                updateUI();
+                loadReleases();
+            });
+        })();
     </script>
 </body>
 
