@@ -1,6 +1,16 @@
 {
-  "latest": "0.25.0",
+  "latest": "0.26.0",
   "releases": [
+    {
+      "version": "0.26.0",
+      "minor": "0.26",
+      "targets": [
+        "esp32",
+        "esp32s3",
+        "esp32p4",
+        "esp32p4-rev3"
+      ]
+    },
     {
       "version": "0.25.0",
       "minor": "0.25",
