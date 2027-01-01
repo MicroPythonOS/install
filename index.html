@@ -267,6 +267,58 @@
             margin-top: 4px;
         }
 
+        /* Board check */
+        .board-check {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px 16px;
+            margin-top: 14px;
+        }
+
+        .board-check p {
+            flex: 1 1 320px;
+            color: var(--muted);
+            font-size: 0.92rem;
+        }
+
+        .board-check strong {
+            color: var(--navy-deep);
+            font-weight: 500;
+        }
+
+        .board-check .check-status {
+            flex-basis: 100%;
+            color: var(--ink);
+        }
+
+        .board-check .check-status:empty {
+            display: none;
+        }
+
+        .check-button {
+            background: #fff;
+            color: var(--navy);
+            border: 1px solid var(--navy);
+            border-radius: 20px;
+            padding: 8px 18px;
+            font-size: 0.95rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background 0.15s ease;
+        }
+
+        .check-button:hover:not(:disabled),
+        .check-button:focus-visible {
+            background: #e8f3f7;
+        }
+
+        .check-button:disabled {
+            border-color: #cfd6db;
+            color: #8a96a0;
+            cursor: not-allowed;
+        }
+
         /* Revision / generic boxes */
         .revision-box,
         .generic-box {
@@ -881,6 +933,13 @@
                         </div>
                     </button>
 
+                    <div class="board-check" id="boardCheck" hidden>
+                        <p><strong>Not sure which chip your board has?</strong> Connect it via USB and let this page
+                            read it. Nothing is installed or changed.</p>
+                        <button type="button" class="check-button" id="checkButton">Check my board</button>
+                        <p class="check-status" id="checkStatus" role="status"></p>
+                    </div>
+
                     <div class="revision-box" id="revisionBox" hidden>
                         <p class="revision-title">Which ESP32-P4 chip revision does your board have?</p>
                         <div class="revision-options" id="revisionOptions"></div>
@@ -1397,6 +1456,88 @@
                 }
             }
 
+            /* ---------------- Board check ---------------- */
+
+            // The build for a chip, or undefined if there is none.
+            // The description is what esptool-js calls the chip, such as "ESP32-P4 (revision v1.3)".
+            function targetForChip(chip, description) {
+                if (chip === "ESP32-P4") {
+                    if (/revision v[01]\./.test(description)) {
+                        return "esp32p4";
+                    }
+                    return /revision v3\./.test(description) ? "esp32p4-rev3" : undefined;
+                }
+                return { "ESP32": "esp32", "ESP32-S3": "esp32s3" }[chip];
+            }
+
+            function showBoard(chip, description) {
+                const revision = description.match(/revision v[\d.]+/);
+                const board = "Your board has an " + chip + (revision ? ", chip " + revision[0] : "");
+                const target = targetForChip(chip, description);
+                const device = state.selectedDevice;
+
+                if (!target) {
+                    state.selectedDevice = null;
+                    state.selectedTarget = null;
+                    populateReleaseSelect();
+                    updateUI();
+                    return board + ". There is no MicroPythonOS build for it here, so please don't install any of these.";
+                }
+
+                let result = board;
+                if (device && !device.generic) {
+                    if (targetListForDevice(device).some((variant) => variant.target === target)) {
+                        selectDevice(device, target);
+                    } else {
+                        selectGeneric(target);
+                        result += ", so it can't be the " + device.name;
+                    }
+                } else {
+                    selectGeneric(target);
+                }
+                return result + ". The build for that chip has been selected. The board now waits in bootloader mode, " +
+                    "ready to install. To use it without installing, press its reset button.";
+            }
+
+            // Reads the chip with the library that the install button also uses. It never writes to the board.
+            async function checkBoard() {
+                const button = element("checkButton");
+                const status = element("checkStatus");
+                let port;
+                try {
+                    port = await navigator.serial.requestPort();
+                } catch (error) {
+                    // Closing the list without choosing a board isn't an error
+                    if (error.name !== "NotFoundError") {
+                        status.textContent = "Error: " + error.message;
+                    }
+                    return;
+                }
+
+                button.disabled = true;
+                status.textContent = "Checking your board. This can take about 10 seconds\u2026";
+                let transport;
+                try {
+                    const { ESPLoader, Transport } = await import("https://unpkg.com/esptool-js@0.7.1/bundle.js");
+                    transport = new Transport(port);
+                    const terminal = { clean() { }, write() { }, writeLine() { } };
+                    const loader = new ESPLoader({ transport, baudrate: 115200, terminal });
+                    await loader.connect();
+                    status.textContent = showBoard(loader.chip.CHIP_NAME, await loader.chip.getChipDescription(loader));
+                } catch (error) {
+                    console.error(error);
+                    status.textContent = transport
+                        ? "Couldn't read your board's chip. Close any other page or program that's using the board, and put " +
+                            "it in bootloader mode, as described below under How to use. Then check again."
+                        : "Couldn't load the board check. Check your internet connection and try again.";
+                }
+                // No reset here: a board that was put in bootloader mode by hand would leave it before the installation
+                if (port.readable) {
+                    await transport.disconnect().catch(console.error);
+                }
+                button.disabled = false;
+            }
+
             /* ---------------- Modal interactions ---------------- */
 
             function openModal() {
@@ -1425,6 +1566,7 @@
 
             function bindEvents() {
                 element("devicePicker").addEventListener("click", openModal);
+                element("checkButton").addEventListener("click", checkBoard);
                 element("modalClose").addEventListener("click", closeModal);
 
                 const modal = element("deviceModal");
@@ -1535,6 +1677,9 @@
                         "Your browser does not support WebSerial. Please use Chrome or Edge."
                     );
                 }
+
+                // Chrome on Android only lists Bluetooth devices here, so the check can't reach a board
+                element("boardCheck").hidden = !navigator.serial || /Android/.test(navigator.userAgent);
 
                 bindEvents();
                 renderDeviceGrid();
